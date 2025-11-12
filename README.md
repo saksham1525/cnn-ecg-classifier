@@ -2,6 +2,8 @@
 
 Simple multi-label ECG classification comparing 1D and 2D CNN approaches with cross-validation.
 
+> **Deployment Options:** This branch contains local training setup. For Kubernetes deployment with Minikube, see the [`k8s`](../../tree/k8s) branch.
+
 ## Dataset
 This project uses the [PTB-XL dataset](https://physionet.org/content/ptb-xl/1.0.3/), a large 12-lead ECG dataset with diagnostic labels. The top 5 most frequent diagnostic classes are used for classification.
 
