@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--output_dir", default="outputs")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--fold", type=int, default=5, help="Number of CV folds")
+    parser.add_argument("--single_fold", type=int, default=None, help="Train only this specific fold (0-indexed)")
     
     args = parser.parse_args()
     
@@ -136,8 +137,15 @@ def main():
     splits = get_cv_splits(args.data_root, k=args.fold, seed=args.seed)
     fold_results = []
     
+    # Determine which folds to train
+    if args.single_fold is not None:
+        folds_to_train = [(args.single_fold, splits[args.single_fold])]
+        logging.info(f"Training single fold: {args.single_fold}")
+    else:
+        folds_to_train = list(enumerate(splits))
+    
     # Cross-validation loop
-    for fold, (train_indices, val_indices) in enumerate(splits):
+    for fold, (train_indices, val_indices) in folds_to_train:
         logging.info(f"\n=== Fold {fold + 1}/{args.fold} ===")
         
         # Create datasets and loaders with consistent labels

@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ecg-train-fold0
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: trainer
+        image: ecg-classifier:latest
+        imagePullPolicy: Never
+        command: ["python", "src/train.py"]
+        args:
+          - "--data_root"
+          - "/data/ptbxl"
+          - "--model"
+          - "cnn1d"
+          - "--epochs"
+          - "10"
+          - "--batch_size"
+          - "16"
+          - "--single_fold"
+          - "0"
+        volumeMounts:
+        - name: dataset-storage
+          mountPath: /data/ptbxl
+          readOnly: true
+        - name: checkpoint-storage
+          mountPath: /app/checkpoints
+        resources:
+          limits:
+            cpu: "2"
+            memory: "4Gi"
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+      volumes:
+      - name: dataset-storage
+        persistentVolumeClaim:
+          claimName: ptbxl-dataset-pvc
+      - name: checkpoint-storage
+        persistentVolumeClaim:
+          claimName: model-checkpoints-pvc
+

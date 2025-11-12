@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-ptbxl-dataset
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: downloader
+        image: python:3.10-slim
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            set -e
+            cd /data
+            
+            # Check if dataset already exists
+            if [ -f "ptbxl_database.csv" ] && [ -d "records500" ]; then
+              echo "PTB-XL dataset already exists, skipping download."
+              echo "Files found:"
+              ls -lh /data
+              exit 0
+            fi
+            
+            echo "Dataset not found, downloading PTB-XL dataset..."
+            apt-get update && apt-get install -y wget unzip
+            
+            wget -q --show-progress https://physionet.org/static/published-projects/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3.zip
+            
+            echo "Extracting dataset..."
+            unzip -q ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3.zip
+            
+            # Move contents to expected directory structure
+            mv ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/* ./
+            rmdir ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3
+            rm ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3.zip
+            
+            echo "Dataset download complete!"
+            ls -lh /data
+        volumeMounts:
+        - name: dataset-storage
+          mountPath: /data
+        resources:
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+      volumes:
+      - name: dataset-storage
+        persistentVolumeClaim:
+          claimName: ptbxl-dataset-pvc
+
